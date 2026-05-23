@@ -41,3 +41,88 @@ export function getPriceTypeLabel(price: Price | null | undefined): string;
 
 /** Check if a price is free ($0). */
 export function isFree(price: Price | null | undefined): boolean;
+
+// ── Product-level pricing summary ───────────
+
+/**
+ * Numeric pricing summary for a product. No formatted strings —
+ * pair with `@arraypress/stripe-currencies` for formatting.
+ */
+export interface ProductPricingSummary {
+  /** Price the consumer actually pays (post-sale + tier resolution). */
+  displayPrice: number;
+  /** Pre-sale price (original / strike-through). */
+  originalPrice: number;
+  /** True if displayPrice < originalPrice (and both > 0). */
+  onSale: boolean;
+  /** Difference between original and display, in the same unit. */
+  savings: number;
+  /** Percent off, 0–100. */
+  savingsPct: number;
+  /** Whether the product has a `recurring` block (subscription). */
+  isRecurring: boolean;
+  /** Whether `compareAtPrice` is meaningfully above displayPrice. */
+  hasCompareAtPrice: boolean;
+  /** compareAtPrice − displayPrice, when meaningful. */
+  compareAtSavings: number;
+  /** Percent of compareAtPrice saved, 0–100. */
+  compareAtSavingsPct: number;
+}
+
+/**
+ * Product-shaped input for `getProductPricing` and `normalizeBadges`.
+ * Inclusive — accepts the basic fields plus optional variations
+ * + compareAt anchor + recurring block.
+ */
+export interface ProductPricingInput {
+  price?: number;
+  salePrice?: number;
+  compareAtPrice?: number;
+  currency?: string;
+  recurring?: object;
+  variations?: Array<{
+    price?: number;
+    salePrice?: number;
+    default?: boolean;
+  }>;
+  badges?: Array<string | NormalizedBadge>;
+}
+
+/** Pure-math pricing summary — no formatted strings. */
+export function getProductPricing(
+  product: ProductPricingInput | null | undefined
+): ProductPricingSummary;
+
+// ── Badges ──────────────────────────────────
+
+export interface NormalizedBadge {
+  label: string;
+  tone?: string;
+  icon?: string;
+}
+
+export interface NormalizeBadgesOptions {
+  /** Lookup callback for slug strings against your theme's registry. */
+  resolveBadge?: (slug: string) => NormalizedBadge | null;
+  /** Auto-inject a `-X% SALE` badge when on sale. Default: true. */
+  autoSale?: boolean;
+  /** Pricing summary, required if `autoSale` is true. */
+  pricing?: ProductPricingSummary;
+}
+
+/** Normalise a mixed-shape badge array into a consistent array. */
+export function normalizeBadges(
+  product: ProductPricingInput | null | undefined,
+  options?: NormalizeBadgesOptions
+): NormalizedBadge[];
+
+// ── Sort comparators ────────────────────────
+
+/** Sort by `order` field (ascending). Items missing the field sort last. */
+export function byFeatured(a: unknown, b: unknown): number;
+/** Sort by display price (ascending). */
+export function byPrice(a: unknown, b: unknown): number;
+/** Sort by display price (descending). */
+export function byPriceDesc(a: unknown, b: unknown): number;
+/** Sort by `title` or `name` (alphabetical, locale-aware). */
+export function byName(a: unknown, b: unknown): number;

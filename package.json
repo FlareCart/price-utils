@@ -1,6 +1,6 @@
 {
   "name": "@arraypress/price-utils",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Price display utilities for e-commerce — recurring interval labels, discount percentage calculation, compare-at price detection.",
   "type": "module",
   "main": "src/index.js",
@@ -11,11 +11,22 @@
       "types": "./src/index.d.ts"
     }
   },
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "scripts": {
     "test": "node --test tests/price-utils.test.js"
   },
-  "keywords": ["price", "discount", "recurring", "subscription", "interval", "compare", "savings", "ecommerce"],
+  "keywords": [
+    "price",
+    "discount",
+    "recurring",
+    "subscription",
+    "interval",
+    "compare",
+    "savings",
+    "ecommerce"
+  ],
   "author": "David Sherlock",
   "license": "MIT",
   "repository": {

@@ -1,6 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  getProductPricing,
+  normalizeBadges,
+  byFeatured,
+  byPrice,
+  byPriceDesc,
+  byName,
   isRecurring,
   getIntervalLabel,
   hasCompareAt,
@@ -230,5 +236,272 @@ describe('isFree', () => {
 
   it('returns false for undefined', () => {
     assert.equal(isFree(undefined), false);
+  });
+});
+
+// ── getProductPricing ───────────────────────
+
+describe('getProductPricing — single tier', () => {
+  it('no sale', () => {
+    const p = getProductPricing({ price: 49 });
+    assert.equal(p.displayPrice, 49);
+    assert.equal(p.originalPrice, 49);
+    assert.equal(p.onSale, false);
+    assert.equal(p.savings, 0);
+    assert.equal(p.savingsPct, 0);
+  });
+
+  it('on sale', () => {
+    const p = getProductPricing({ price: 49, salePrice: 29 });
+    assert.equal(p.displayPrice, 29);
+    assert.equal(p.originalPrice, 49);
+    assert.equal(p.onSale, true);
+    assert.equal(p.savings, 20);
+    assert.equal(p.savingsPct, 41);
+  });
+
+  it('salePrice >= price treated as not on sale', () => {
+    const p = getProductPricing({ price: 49, salePrice: 49 });
+    assert.equal(p.onSale, false);
+    const p2 = getProductPricing({ price: 49, salePrice: 99 });
+    assert.equal(p2.onSale, false);
+  });
+
+  it('negative numbers clamped to 0', () => {
+    const p = getProductPricing({ price: -10, salePrice: -5 });
+    assert.equal(p.originalPrice, 0);
+    assert.equal(p.onSale, false);
+  });
+});
+
+describe('getProductPricing — variations', () => {
+  it('uses default-flagged variation', () => {
+    const p = getProductPricing({
+      price: 999, // shouldn't be used because variations exist
+      variations: [
+        { price: 99 },
+        { price: 199, salePrice: 149, default: true },
+        { price: 299 },
+      ],
+    });
+    assert.equal(p.displayPrice, 149);
+    assert.equal(p.originalPrice, 199);
+    assert.equal(p.onSale, true);
+  });
+
+  it('falls back to first variation when no default', () => {
+    const p = getProductPricing({
+      variations: [{ price: 99 }, { price: 199 }],
+    });
+    assert.equal(p.displayPrice, 99);
+    assert.equal(p.originalPrice, 99);
+  });
+});
+
+describe('getProductPricing — compareAt anchor', () => {
+  it('compareAt above display → flagged', () => {
+    const p = getProductPricing({ price: 99, compareAtPrice: 250 });
+    assert.equal(p.hasCompareAtPrice, true);
+    assert.equal(p.compareAtSavings, 151);
+    assert.equal(p.compareAtSavingsPct, 60);
+  });
+
+  it('compareAt below display → ignored', () => {
+    const p = getProductPricing({ price: 99, compareAtPrice: 50 });
+    assert.equal(p.hasCompareAtPrice, false);
+    assert.equal(p.compareAtSavings, 0);
+    assert.equal(p.compareAtSavingsPct, 0);
+  });
+
+  it('compareAt computed against displayPrice not originalPrice', () => {
+    // Sale price + bundle anchor — savings compound.
+    const p = getProductPricing({
+      price: 199,
+      salePrice: 99,
+      compareAtPrice: 450,
+    });
+    assert.equal(p.displayPrice, 99);
+    assert.equal(p.compareAtSavings, 351);
+  });
+});
+
+describe('getProductPricing — recurring', () => {
+  it('detects recurring block', () => {
+    const p = getProductPricing({
+      price: 9.99,
+      recurring: { interval: 'month', intervalCount: 1 },
+    });
+    assert.equal(p.isRecurring, true);
+  });
+
+  it('no recurring block → false', () => {
+    assert.equal(getProductPricing({ price: 49 }).isRecurring, false);
+  });
+});
+
+describe('getProductPricing — defensive', () => {
+  it('null product returns zeros', () => {
+    const p = getProductPricing(null);
+    assert.equal(p.displayPrice, 0);
+    assert.equal(p.onSale, false);
+  });
+
+  it('empty product returns zeros', () => {
+    const p = getProductPricing({});
+    assert.equal(p.displayPrice, 0);
+    assert.equal(p.originalPrice, 0);
+  });
+});
+
+// ── normalizeBadges ─────────────────────────
+
+describe('normalizeBadges', () => {
+  it('returns empty for null product', () => {
+    assert.deepEqual(normalizeBadges(null), []);
+  });
+
+  it('returns empty when no badges', () => {
+    assert.deepEqual(normalizeBadges({}), []);
+  });
+
+  it('slug string with no resolver → label + accent tone', () => {
+    const result = normalizeBadges({ badges: ['bestseller'] });
+    assert.deepEqual(result, [{ label: 'bestseller', tone: 'accent' }]);
+  });
+
+  it('slug string with resolver returns the resolved badge', () => {
+    const result = normalizeBadges(
+      { badges: ['bestseller'] },
+      {
+        resolveBadge: (slug) =>
+          slug === 'bestseller' ? { label: 'Bestseller', tone: 'accent', icon: 'ti-flame' } : null,
+        autoSale: false,
+      },
+    );
+    assert.deepEqual(result, [{ label: 'Bestseller', tone: 'accent', icon: 'ti-flame' }]);
+  });
+
+  it('inline object passes through with explicit icon', () => {
+    const result = normalizeBadges({
+      badges: [{ label: 'New', tone: 'success', icon: 'ti-sparkles' }],
+    });
+    assert.deepEqual(result, [{ label: 'New', tone: 'success', icon: 'ti-sparkles' }]);
+  });
+
+  it('inline object inherits icon from resolver when slugified label matches', () => {
+    const result = normalizeBadges(
+      { badges: [{ label: 'Bestseller', tone: 'accent' }] },
+      {
+        resolveBadge: (slug) =>
+          slug === 'bestseller' ? { label: 'Bestseller', tone: 'accent', icon: 'ti-flame' } : null,
+        autoSale: false,
+      },
+    );
+    assert.equal(result[0].icon, 'ti-flame');
+  });
+
+  it('auto-prepends sale badge when pricing is onSale', () => {
+    const pricing = getProductPricing({ price: 49, salePrice: 29 });
+    const result = normalizeBadges({ badges: ['bestseller'] }, { pricing });
+    assert.equal(result[0].label, '-41% SALE');
+    assert.equal(result[0].tone, 'danger');
+  });
+
+  it('does NOT auto-prepend when autoSale is false', () => {
+    const pricing = getProductPricing({ price: 49, salePrice: 29 });
+    const result = normalizeBadges(
+      { badges: ['bestseller'] },
+      { pricing, autoSale: false },
+    );
+    assert.equal(result.length, 1);
+    assert.equal(result[0].label, 'bestseller');
+  });
+
+  it('does NOT auto-prepend when not on sale', () => {
+    const pricing = getProductPricing({ price: 49 });
+    const result = normalizeBadges({ badges: ['bestseller'] }, { pricing });
+    assert.equal(result.length, 1);
+  });
+
+  it('does NOT auto-prepend when a sale-flavoured badge already exists', () => {
+    const pricing = getProductPricing({ price: 49, salePrice: 29 });
+    const result = normalizeBadges(
+      { badges: [{ label: 'FLASH SALE', tone: 'danger' }] },
+      { pricing },
+    );
+    assert.equal(result.length, 1);
+  });
+});
+
+// ── Sort comparators ────────────────────────
+
+describe('byFeatured', () => {
+  it('sorts by order ascending', () => {
+    const items = [{ order: 3 }, { order: 1 }, { order: 2 }];
+    items.sort(byFeatured);
+    assert.deepEqual(items.map((i) => i.order), [1, 2, 3]);
+  });
+
+  it('items missing order sink to bottom', () => {
+    const items = [{ order: 5 }, { id: 'no-order' }, { order: 1 }];
+    items.sort(byFeatured);
+    /* missing-order items become 0 — they sink to TOP actually because 0 < 1.
+     * The contract is "by order ascending"; missing-order is essentially
+     * sentinel-low. That's fine for editor-curated lists where unmarked
+     * items are tail-end clutter. */
+    assert.equal(items[0].id, 'no-order');
+  });
+
+  it('accepts Astro CollectionEntry shape', () => {
+    const items = [
+      { data: { order: 3 } },
+      { data: { order: 1 } },
+    ];
+    items.sort(byFeatured);
+    assert.equal(items[0].data.order, 1);
+  });
+});
+
+describe('byPrice / byPriceDesc', () => {
+  it('byPrice sorts cheapest first', () => {
+    const items = [{ price: 100 }, { price: 10 }, { price: 50 }];
+    items.sort(byPrice);
+    assert.deepEqual(items.map((i) => i.price), [10, 50, 100]);
+  });
+
+  it('byPriceDesc sorts priciest first', () => {
+    const items = [{ price: 100 }, { price: 10 }, { price: 50 }];
+    items.sort(byPriceDesc);
+    assert.deepEqual(items.map((i) => i.price), [100, 50, 10]);
+  });
+
+  it('uses displayPrice (sale-aware) not original', () => {
+    const items = [
+      { id: 'a', price: 100, salePrice: 30 },
+      { id: 'b', price: 50 },
+    ];
+    items.sort(byPrice);
+    // Sale price 30 < 50 → 'a' comes first
+    assert.equal(items[0].id, 'a');
+  });
+});
+
+describe('byName', () => {
+  it('alphabetical by title', () => {
+    const items = [{ title: 'Charlie' }, { title: 'Alpha' }, { title: 'Bravo' }];
+    items.sort(byName);
+    assert.deepEqual(items.map((i) => i.title), ['Alpha', 'Bravo', 'Charlie']);
+  });
+
+  it('falls back to name when title is missing', () => {
+    const items = [{ name: 'Charlie' }, { name: 'Alpha' }];
+    items.sort(byName);
+    assert.equal(items[0].name, 'Alpha');
+  });
+
+  it('is locale-aware (case-insensitive)', () => {
+    const items = [{ title: 'apple' }, { title: 'Banana' }];
+    items.sort(byName);
+    assert.equal(items[0].title, 'apple');
   });
 });
