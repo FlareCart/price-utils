@@ -78,7 +78,7 @@ Check if a price is free (amount is 0 or missing).
 
 ### `getProductPricing(product): ProductPricingSummary`
 
-Pure-math pricing summary for an entire product (one step up from the price-level helpers above). Returns **numeric** fields only — pair with `@arraypress/stripe-currencies` for formatting.
+Pure-math pricing summary for an entire product (one step up from the price-level helpers above). Returns **numeric** fields only — pair with `@flarecart/stripe-currencies` for formatting.
 
 Resolves:
 - The display tier for products with `variations` (default-flagged tier, falling back to first)

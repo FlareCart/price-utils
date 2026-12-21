@@ -146,7 +146,7 @@ export function isFree(price) {
  * `price`, `salePrice`, `compareAtPrice`, optional `recurring`,
  * optional `variations`). Returns *numeric* fields only —
  * formatting belongs in your currency library (e.g.
- * `@arraypress/stripe-currencies`).
+ * `@flarecart/stripe-currencies`).
  *
  * What it resolves:
  *

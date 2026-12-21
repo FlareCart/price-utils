@@ -46,7 +46,7 @@ export function isFree(price: Price | null | undefined): boolean;
 
 /**
  * Numeric pricing summary for a product. No formatted strings —
- * pair with `@arraypress/stripe-currencies` for formatting.
+ * pair with `@flarecart/stripe-currencies` for formatting.
  */
 export interface ProductPricingSummary {
   /** Price the consumer actually pays (post-sale + tier resolution). */
