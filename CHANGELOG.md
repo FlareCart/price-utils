@@ -1,11 +1,16 @@
 # Changelog
 
-All notable changes to `@arraypress/price-utils` are documented here.
+All notable changes to `@flarecart/price-utils` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] — Unreleased
+## [1.0.0] — 2026-12-22
+
+The first release under FlareCart's name. The same code was published as
+`@arraypress/price-utils` 1.1.0, which is now deprecated in its favour.
+
+## [1.1.0], as `@arraypress/price-utils`
 
 ### Added
 
@@ -13,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entire product. Returns numeric fields (`displayPrice`,
   `originalPrice`, `onSale`, `savings`, `savingsPct`, `isRecurring`,
   `hasCompareAtPrice`, `compareAtSavings`, `compareAtSavingsPct`).
-  No formatted strings — pair with `@arraypress/stripe-currencies`
+  No formatted strings — pair with `@flarecart/stripe-currencies`
   for formatting.
 
   Resolves the display tier for products with `variations`

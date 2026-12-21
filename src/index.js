@@ -1,5 +1,5 @@
 /**
- * @arraypress/price-utils
+ * @flarecart/price-utils
  *
  * Price display utilities for e-commerce — recurring interval labels,
  * discount percentage calculation, compare-at price detection.
@@ -7,7 +7,7 @@
  *
  * Zero dependencies. Works in Node.js, Cloudflare Workers, Deno, Bun, and browsers.
  *
- * @module @arraypress/price-utils
+ * @module @flarecart/price-utils
  */
 
 /**

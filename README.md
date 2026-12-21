@@ -1,4 +1,4 @@
-# @arraypress/price-utils
+# @flarecart/price-utils
 
 Price display utilities for e-commerce -- recurring interval labels, discount percentage calculation, compare-at price detection. Works with any price object shape (camelCase or snake_case fields).
 
@@ -7,7 +7,7 @@ Zero dependencies. Works in Node.js, Cloudflare Workers, Deno, Bun, and browsers
 ## Installation
 
 ```bash
-npm install @arraypress/price-utils
+npm install @flarecart/price-utils
 ```
 
 ## Usage
@@ -21,7 +21,7 @@ import {
   getSavingsAmount,
   getPriceTypeLabel,
   isFree,
-} from '@arraypress/price-utils';
+} from '@flarecart/price-utils';
 
 // Recurring price detection
 isRecurring({ type: 'recurring', recurringInterval: 'month' }); // true
@@ -90,7 +90,7 @@ Resolves:
 Defensive — negative numbers clamp to 0, missing fields default sensibly.
 
 ```js
-import { getProductPricing } from '@arraypress/price-utils';
+import { getProductPricing } from '@flarecart/price-utils';
 
 getProductPricing({ price: 49, salePrice: 29 });
 // { displayPrice: 29, originalPrice: 49, onSale: true,
@@ -114,7 +114,7 @@ Normalise a product's `badges` field — a mixed array of slug strings + inline 
 Pass a `resolveBadge(slug)` callback to look slug strings up against your theme's registry. When `pricing` is provided and `autoSale` is true (default), a `-X% SALE` badge is prepended on discounted products.
 
 ```js
-import { normalizeBadges, getProductPricing } from '@arraypress/price-utils';
+import { normalizeBadges, getProductPricing } from '@flarecart/price-utils';
 
 const REGISTRY = {
   bestseller: { label: 'Bestseller', tone: 'accent', icon: 'ti-flame' },
@@ -132,7 +132,7 @@ normalizeBadges(product, {
 Sort comparators. Drop directly into `Array.prototype.sort`. All four accept both raw product objects and Astro `CollectionEntry`-shaped wrappers (`item.data.field`).
 
 ```js
-import { byFeatured, byPrice, byPriceDesc, byName } from '@arraypress/price-utils';
+import { byFeatured, byPrice, byPriceDesc, byName } from '@flarecart/price-utils';
 
 products.sort(byFeatured);   // by `order` field, ascending
 products.sort(byPrice);      // cheapest first, sale-aware

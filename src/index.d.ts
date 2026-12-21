@@ -1,5 +1,5 @@
 /**
- * @arraypress/price-utils — TypeScript definitions.
+ * @flarecart/price-utils — TypeScript definitions.
  */
 
 export interface Price {

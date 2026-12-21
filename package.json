@@ -1,6 +1,6 @@
 {
-  "name": "@arraypress/price-utils",
-  "version": "1.1.0",
+  "name": "@flarecart/price-utils",
+  "version": "1.0.0",
   "description": "Price display utilities for e-commerce — recurring interval labels, discount percentage calculation, compare-at price detection.",
   "type": "module",
   "main": "src/index.js",
@@ -31,6 +31,9 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/arraypress/price-utils.git"
+    "url": "git+https://github.com/FlareCart/price-utils.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
